@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunpatch Garden — a cozy gardening game</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #f3ead3;
+    color: #2d3a24;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 10px 18px;
+    background: #2f5d2a;
+    color: #fff;
+  }
+  header h1 { font-size: 20px; margin: 0; }
+  header .pill {
+    background: rgba(255,255,255,0.16);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  header button {
+    margin-left: auto;
+    background: #ffc93c;
+    color: #3a2c00;
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  header button:hover { background: #ffd95e; }
+  .layout {
+    display: flex;
+    gap: 14px;
+    padding: 14px 18px 6px;
+    align-items: flex-start;
+  }
+  #garden {
+    width: 960px;
+    max-width: 72vw;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(60, 50, 20, 0.25);
+    background: #79c25f;
+    cursor: pointer;
+  }
+  aside {
+    flex: 1;
+    min-width: 260px;
+    background: #fffdf4;
+    border: 1px solid #e0d3ae;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  aside h2 { font-size: 16px; margin: 8px 0; }
+  .hint { font-size: 13px; color: #6b6b52; margin: 4px 0 10px; }
+  .tools { display: flex; gap: 8px; margin-bottom: 10px; }
+  .tools button, .shop-row button, .sell-all {
+    border: 1px solid #cbbd8f;
+    background: #fff;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .tools button.active, .plant-btn.active { background: #2f5d2a; color: #fff; border-color: #2f5d2a; }
+  .water-meter {
+    height: 10px;
+    border-radius: 999px;
+    background: #e3e3d3;
+    overflow: hidden;
+    margin: 4px 0 10px;
+  }
+  .water-meter i {
+    display: block;
+    height: 100%;
+    width: var(--fill, 100%);
+    background: #4aa3e8;
+  }
+  .water-label { font-size: 13px; font-weight: 600; color: #3d5a33; margin: 0 0 10px; }
+  .shop-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 0;
+    border-top: 1px solid #efe6c8;
+    font-size: 14px;
+  }
+  .shop-label { flex: 1; font-weight: 600; }
+  .shop-price { color: #8a6d1d; font-weight: 700; }
+  .shop-owned { color: #6b6b52; font-size: 12px; }
+  .basket { font-size: 14px; padding: 6px 0; }
+  .basket-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; }
+  .sell-all { width: 100%; margin-top: 8px; background: #ffc93c; font-weight: 700; }
+  .bottom { padding: 4px 18px 16px; }
+  .bottom h2 { font-size: 16px; margin: 8px 0; }
+  #calendar { display: flex; gap: 10px; flex-wrap: wrap; }
+  .season-card {
+    background: #fffdf4;
+    border: 1px solid #e0d3ae;
+    border-radius: 10px;
+    padding: 8px 10px;
+    min-width: 250px;
+    flex: 1;
+  }
+  .season-card.current { border-color: #2f5d2a; box-shadow: 0 0 0 2px #2f5d2a33; }
+  .season-head { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .season-days { display: flex; gap: 3px; }
+  .day-cell {
+    flex: 1;
+    text-align: center;
+    font-size: 12px;
+    padding: 3px 0;
+    border-radius: 5px;
+    background: #f0ead2;
+    color: #6b6b52;
+  }
+  .day-cell.past { background: #e2e2d2; text-decoration: line-through; }
+  .day-cell.today { background: #2f5d2a; color: #fff; font-weight: 700; }
+  #stats { font-size: 13px; color: #5c6b4d; margin: 8px 0; }
+  #log { margin: 6px 0; padding-left: 18px; font-size: 13px; color: #5c6b4d; }
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%) translateY(20px);
+    background: #2f5d2a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    max-width: 90vw;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  footer { padding: 0 18px 14px; font-size: 12px; color: #8a8a6d; }
+  footer kbd { background: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 0 5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌱 Sunpatch Garden</h1>
+  <span class="pill" id="coins">🪙 40 coins</span>
+  <span class="pill" id="day">Day 1 of Spring · Year 1</span>
+  <span class="pill" id="tool">🚿 Watering can</span>
+  <button id="endDayBtn" type="button">🌙 End day</button>
+</header>
+<div class="layout">
+  <canvas id="garden" width="960" height="560" aria-label="Garden beds"></canvas>
+  <aside>
+    <h2>🧰 Tools</h2>
+    <div class="tools">
+      <button id="waterBtn" type="button" class="active">🚿 Water (W)</button>
+      <button id="harvestBtn" type="button">🧺 Harvest (H)</button>
+      <button id="refillBtn" type="button">💧 Refill (R)</button>
+    </div>
+    <div class="water-meter"><i id="water"></i></div>
+    <div class="water-label" id="waterLabel">🚿 Can: 100% full</div>
+    <div id="shop"></div>
+  </aside>
+</div>
+<div class="bottom">
+  <h2>📅 Season calendar</h2>
+  <div id="calendar"></div>
+  <p id="stats"></p>
+  <ul id="log"></ul>
+</div>
+<div id="toast" role="status"></div>
+<footer>
+  Keys: <kbd>1</kbd>–<kbd>6</kbd> pick a seed · <kbd>W</kbd> watering can · <kbd>H</kbd> harvest ·
+  <kbd>R</kbd> refill the can · <kbd>Space</kbd> end the day. Watered soil grows overnight;
+  crops planted in their favourite season grow fastest.
+</footer>
+<script type="module" src="./src/main.js"></script>
+<script type="module" src="./src/shots.js"></script>
+</body>
+</html>
